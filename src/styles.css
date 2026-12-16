@@ -53,7 +53,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grid3 input[type=number]{text-align:center}
 .btn.wide{padding:12px;border-radius:12px}
 .wrap{flex-wrap:wrap}
-.welcome{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.col-gap{display:flex;flex-direction:column;gap:10px}.col-gap p{margin:0}
+.guest{display:block;width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--text);text-align:left}
+.guest b{color:var(--acc)}
 .err{color:#ef4444}
 input.pin,input[type=password]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:24px;letter-spacing:10px;text-align:center}
 input.pin.sm{width:130px;font-size:18px;padding:9px}

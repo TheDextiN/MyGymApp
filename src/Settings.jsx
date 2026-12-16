@@ -1,7 +1,8 @@
 import { useState } from "react";
+import Welcome from "./Welcome.jsx";
 
 // Account (username + PIN), global defaults (sets / reps / weight), rest timer and backups.
-export default function Settings({ S, setS, remote, user, onSetPin, onSwitchUser, onApplyAll, onReset, onExport, onImport, onClose }) {
+export default function Settings({ S, setS, remote, user, guest, onSignedIn, onSetPin, onSwitchUser, onApplyAll, onReset, onExport, onImport, onClose }) {
   const [pin, setPin] = useState("");
   const [pinMsg, setPinMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,6 +21,12 @@ export default function Settings({ S, setS, remote, user, onSetPin, onSwitchUser
       <div className="panel short">
         <div className="row between"><b className="big">Settings</b><button className="link" onClick={onClose}>Done</button></div>
         <div className="scroll">
+          {guest && (
+            <section className="card setbox">
+              <b>Username</b>
+              <Welcome state={S} onDone={onSignedIn} />
+            </section>
+          )}
           {user && (
             <section className="card setbox">
               <div className="row between">
@@ -70,7 +77,7 @@ export default function Settings({ S, setS, remote, user, onSetPin, onSwitchUser
 
           <section className="card setbox">
             <b>Data</b>
-            <div className="mute small">{remote ? "Synced to your database" : "Saved on this device only"}</div>
+            <div className="mute small">{remote ? "Synced to your account" : guest ? "Guest: deleted when you close the app" : "Saved on this device only"}</div>
             <div className="row gap wrap">
               <button className="pill" onClick={onExport}>Export backup</button>
               <label className="pill">Import backup<input type="file" accept="application/json" hidden onChange={onImport} /></label>

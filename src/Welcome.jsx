@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { checkName, userApi, setSession, loadLocal, hasPlan, defaultState, norm } from "./store.js";
+import { checkName, userApi, setSession, defaultState, norm } from "./store.js";
 
-// First screen when a database is connected: pick a username, or enter the PIN of a taken one.
-export default function Welcome({ onDone }) {
+// Shown in Settings for guests: claim a free username (keeps the current data), or sign in to a taken one with its PIN.
+export default function Welcome({ state, onDone }) {
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [step, setStep] = useState("name"); // "name" | "pin"
@@ -21,9 +21,7 @@ export default function Welcome({ onDone }) {
       const n = name.trim();
       const r = await checkName(n);
       if (!r.exists) {
-        // New username: start with whatever is already on this device, or the default plan
-        const local = loadLocal();
-        const state = hasPlan(local) ? local : defaultState();
+        // New username: this session's workouts are saved under it
         const u = await userApi({ action: "create", username: n, state });
         setSession({ username: u.username, token: u.token });
         return onDone(u, state);
@@ -42,27 +40,21 @@ export default function Welcome({ onDone }) {
     });
   };
 
-  return (
-    <div className="welcome">
-      <h1>Gym Planner</h1>
-      {step === "name" ? (
-        <form className="card setbox" onSubmit={submitName}>
-          <b className="big">Choose a username</b>
-          <p className="mute small">No password needed. Your workouts are saved under this name. 3–20 letters or numbers.</p>
-          <input type="text" autoFocus autoCapitalize="none" autoComplete="username" maxLength={20} value={name} placeholder="e.g. iron_mike" onChange={e => { setName(e.target.value.replace(/[^A-Za-z0-9_.-]/g, "")); setMsg(""); }} />
-          {msg && <div className="err small">{msg}</div>}
-          <button className="btn wide" disabled={busy || name.trim().length < 3}>{busy ? "Checking…" : "Continue"}</button>
-        </form>
-      ) : (
-        <form className="card setbox" onSubmit={submitPin}>
-          <b className="big">“{name.trim()}” is taken</b>
-          <p className="mute small">If it’s your username, enter its 4-digit PIN. If not, go back and choose a different username.</p>
-          <input type="password" inputMode="numeric" autoFocus maxLength={4} className="pin" value={pin} placeholder="••••" aria-label="PIN" onChange={e => { setPin(e.target.value.replace(/\D/g, "")); setMsg(""); }} />
-          {msg && <div className="err small">{msg}</div>}
-          <button className="btn wide" disabled={busy || pin.length !== 4}>{busy ? "Checking…" : "Sign in"}</button>
-          <button type="button" className="link" onClick={() => { setStep("name"); setPin(""); setMsg(""); }}>← Choose a different username</button>
-        </form>
-      )}
-    </div>
+  return step === "name" ? (
+    <form className="col-gap" onSubmit={submitName}>
+      <p className="mute small">You're using the app as a guest: your workouts are deleted when you close the app. Choose a username to save them. No password needed.</p>
+      <input type="text" autoCapitalize="none" autoComplete="username" maxLength={20} value={name} placeholder="Username (3–20 letters or numbers)" onChange={e => { setName(e.target.value.replace(/[^A-Za-z0-9_.-]/g, "")); setMsg(""); }} />
+      {msg && <div className="err small">{msg}</div>}
+      <button className="btn wide" disabled={busy || name.trim().length < 3}>{busy ? "Checking…" : "Save my data"}</button>
+    </form>
+  ) : (
+    <form className="col-gap" onSubmit={submitPin}>
+      <b>“{name.trim()}” is taken</b>
+      <p className="mute small">If it’s your username, enter its 4-digit PIN. Its saved data replaces this session’s. If not, choose a different username.</p>
+      <input type="password" inputMode="numeric" autoFocus maxLength={4} className="pin" value={pin} placeholder="••••" aria-label="PIN" onChange={e => { setPin(e.target.value.replace(/\D/g, "")); setMsg(""); }} />
+      {msg && <div className="err small">{msg}</div>}
+      <button className="btn wide" disabled={busy || pin.length !== 4}>{busy ? "Checking…" : "Sign in"}</button>
+      <button type="button" className="link" onClick={() => { setStep("name"); setPin(""); setMsg(""); }}>← Choose a different username</button>
+    </form>
   );
 }

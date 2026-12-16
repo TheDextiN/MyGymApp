@@ -19,6 +19,15 @@ export function saveLocal(s, user) {
   try { localStorage.setItem(keyFor(user), JSON.stringify(s)); } catch { /* storage unavailable */ }
 }
 
+// Guests (database on, no username): data lives only for this browser session
+const GUEST = "gym-guest";
+export function loadGuest() {
+  try { const s = JSON.parse(sessionStorage.getItem(GUEST)); return s ? norm(s) : null; } catch { return null; }
+}
+export function saveGuest(s) {
+  try { s ? sessionStorage.setItem(GUEST, JSON.stringify(s)) : sessionStorage.removeItem(GUEST); } catch { /* unavailable */ }
+}
+
 // Session: { username, token } for this device
 const SESSION = "gym-session";
 export const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION)); } catch { return null; } };

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { DN, FULL, norm, defaultState, hasPlan, loadLocal, saveLocal, api, userApi, getSession, setSession } from "./store.js";
-import Welcome from "./Welcome.jsx";
+import { DN, FULL, norm, defaultState, hasPlan, loadLocal, saveLocal, loadGuest, saveGuest, api, userApi, getSession, setSession } from "./store.js";
 import { now, todayIdx, dayDate, dkey, parseKey } from "./dates.js";
 import Demo from "./Demo.jsx";
 import SetLogger from "./SetLogger.jsx";
@@ -16,7 +15,7 @@ export default function App() {
   const [S, setS] = useState(null);          // { plan, done, custom }
   const [remote, setRemote] = useState(false); // true when signed in to the server database
   const [user, setUser] = useState(null);      // { username, hasPin } when signed in
-  const [needName, setNeedName] = useState(false); // show the username screen
+  const [guest, setGuest] = useState(false);   // database on but no username: nothing is saved past this session
   const [EX, setEX] = useState([]);
   const [sel, setSel] = useState(todayIdx);
   const [libOpen, setLibOpen] = useState(false);
@@ -45,7 +44,11 @@ export default function App() {
         setRemote(true);
         setS(r.state ? norm(r.state) : fallback);
       } catch (e) {
-        if (e.status === 401) { setSession(null); setNeedName(true); return; } // database on, but no valid user here
+        if (e.status === 401) { // database on, no username here: guest, data kept for this session only
+          setSession(null); setGuest(true);
+          setS(loadGuest() || defaultState());
+          return;
+        }
         // No API (local dev) or offline: use this device's copy, and keep syncing if signed in
         if (sess) { setUser({ username: sess.username, hasPin: null }); setRemote(true); }
         setS(fallback);
@@ -56,17 +59,26 @@ export default function App() {
   // Save on every change (device immediately, server after a short pause)
   useEffect(() => {
     if (!S) return;
+    if (guest) { saveGuest(S); return; }
     saveLocal(S, user?.username);
     if (remote) {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => api("PUT", S).catch(() => {}), 400);
     }
-  }, [S, remote, user]);
+  }, [S, remote, user, guest]);
 
   const exm = useMemo(() => new Map(EX.map(e => [e.key, e])), [EX]);
 
-  if (needName) return <Welcome onDone={(u, state) => { setUser({ username: u.username, hasPin: u.hasPin }); setRemote(true); setS(state); setNeedName(false); }} />;
   if (!S) return null;
+
+  // Guest picked a username in Settings: from now on everything is saved under it
+  const signedIn = (u, state) => {
+    saveGuest(null);
+    setGuest(false);
+    setUser({ username: u.username, hasPin: u.hasPin });
+    setRemote(true);
+    setS(state);
+  };
 
   const setPin = async pin => {
     try { await userApi({ action: "setPin", pin }); }
@@ -75,7 +87,7 @@ export default function App() {
   };
   const switchUser = async () => {
     const warn = user.hasPin ? "" : "\n\nYou haven't set a PIN, so you will NOT be able to get back into this username.";
-    if (!confirm(`Sign out of “${user.username}”?` + warn)) return;
+    if (!confirm(`Sign out of “${user.username}”? You'll continue as a guest.` + warn)) return;
     clearTimeout(timer.current);
     try { await api("PUT", S); await userApi({ action: "logout" }); } catch { /* offline: still sign out here */ }
     setSession(null);
@@ -173,6 +185,7 @@ export default function App() {
   return (
     <>
       <header className="row between"><div><h1>Gym Planner</h1><p className="mute">{now.toLocaleDateString(undefined, { month: "long", day: "numeric" })}</p></div></header>
+      {guest && <button className="guest small" onClick={() => setSetOpen(true)}>Guest mode: your data is deleted when you close the app. <b>Save it with a username →</b></button>}
 
       <div className="days">
         {DN.map((n, i) => (
@@ -237,7 +250,7 @@ export default function App() {
         <button className="fab" onClick={() => setLibOpen(true)}>+ Add exercises</button>
         <button className="gear" aria-label="Settings" onClick={() => setSetOpen(true)}>⚙️</button>
       </div>
-      {setOpen && <Settings S={S} setS={setS} remote={remote} user={user} onSetPin={setPin} onSwitchUser={switchUser} onApplyAll={applyAll} onReset={resetPlan} onExport={exportData} onImport={importData} onClose={() => setSetOpen(false)} />}
+      {setOpen && <Settings S={S} setS={setS} remote={remote} user={user} guest={guest} onSignedIn={signedIn} onSetPin={setPin} onSwitchUser={switchUser} onApplyAll={applyAll} onReset={resetPlan} onExport={exportData} onImport={importData} onClose={() => setSetOpen(false)} />}
       {libOpen && <Library catalog={catalog} exm={exm} planKeys={plan.map(p => p.key)} onAdd={add} onCustom={addCustom} onDemo={setDemoKey} onClose={() => setLibOpen(false)} />}
       <DemoModal ex={exm.get(demoKey)} onClose={() => setDemoKey(null)} />
     </>

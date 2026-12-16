@@ -14,8 +14,9 @@ Open the URL it prints. Locally the plan is saved on the device (no database nee
 2. For multiple users, create a free MongoDB Atlas cluster. In Atlas: Network Access, allow 0.0.0.0/0 (Vercel has no
    fixed IP); Database Access, add a user; Connect, Drivers, copy the connection string. Add it in Vercel as the
    `MONGODB_URI` environment variable (optional: `MONGODB_DB`, default `gym`), then redeploy.
-3. Users: everyone picks a unique username (no password). A free username is claimed instantly; to use it on another
-   device, its owner sets a 4-digit PIN in Settings (once; it can't be changed). 5 wrong PINs lock it for 15 minutes.
+3. Users: without a username the app runs as a guest and the data is deleted when the browser session ends. To save it,
+   choose a unique username in Settings (no password; a free one is claimed instantly). To use it on another device,
+   set a 4-digit PIN in Settings (once; it can't be changed). 5 wrong PINs lock it for 15 minutes.
 4. iPhone: open the URL in Safari, Share, Add to Home Screen.
 
 ## Structure
