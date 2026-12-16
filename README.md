@@ -6,8 +6,9 @@ Default plan: Mon chest, Tue arms, Wed back, Thu legs, Fri shoulders, Sat core a
 
 ## Run locally
     npm install
-    npm run dev
-Open the URL it prints. Locally the plan is saved on the device (no database needed).
+    npm run dev      # start the app; without a server the plan is saved on the device
+    npm test         # logic tests (streaks, weight suggestions, plan changes)
+    npm run build    # production build into dist/
 
 ## Deploy on Vercel
 1. Push this folder to GitHub and import it in Vercel. Vercel detects Vite automatically; just click Deploy.
@@ -19,7 +20,43 @@ Open the URL it prints. Locally the plan is saved on the device (no database nee
    set a 4-digit PIN in Settings (once; it can't be changed). 5 wrong PINs lock it for 15 minutes.
 4. iPhone: open the URL in Safari, Share, Add to Home Screen.
 
+## Training-day reminders (optional)
+Signed-in users can turn on "It's Chest Day 💪" notifications in Settings. They are only sent on days with exercises
+planned, at most once a day, and not if the user has already trained that day.
+1. Run `npx web-push generate-vapid-keys` once. In Vercel add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and
+   `VAPID_SUBJECT` (`mailto:` plus your email). Keep the private key secret; changing the keys later switches off
+   every user's reminders.
+2. Add `CRON_SECRET` in Vercel (any long random string), then redeploy.
+3. Call `https://<your-app>/api/cron` **every hour** with the header `Authorization: Bearer <CRON_SECRET>`
+   (or `?key=<CRON_SECRET>`). For example, use a free cron-job.org job set to "every hour". Vercel's own Cron Jobs also
+   work if your plan allows hourly jobs. A user's reminder goes out within 3 hours after their chosen time.
+4. iPhone: notifications only work in the app added to the Home Screen (iOS 16.4+).
+
 ## Structure
-- `src/` React app: `App.jsx` (screen and state), `Library.jsx`, `Demo.jsx`, `DemoModal.jsx`, `store.js`, `defaultPlan.js`
-- `api/user.js` usernames and PINs, `api/state.js` GET/PUT the signed-in user's data, `api/_db.js` shared MongoDB helpers
-- `public/` exercise data, icons, manifest, service worker
+```
+src/                    the app (React)
+  App.jsx               lays out the screen
+  main.jsx, styles.css  entry point and all styles
+  hooks/
+    useAppData.js       load / save data, guest vs signed-in, sign out
+    useCatalog.js       the exercise library from public/exercises.json
+  lib/
+    storage.js          the shape of the app's data, device storage, sign-in session
+    api.js              every call to the server
+    plan.js             changes to the plan: add / remove exercises, tick off, log sets
+    stats.js            streaks, heatmap, "last time", weight suggestions
+    dates.js            the current week
+  components/           screen parts: DayStrip, DayHeader, ExerciseList, SetLogger, WeekChart,
+                        Progress, RestTimer, Library, Demo, DemoModal
+    settings/           Settings sheet, AccountSection / AccountForm (username, PIN), Reminders
+  data/defaultPlan.js   the default weekly plan
+shared/workout.js       used by both app and server: date keys, "Chest Day" names, exercises done
+api/                    serverless functions (Vercel)
+  state.js              GET / PUT the signed-in user's data
+  user.js               usernames and PINs
+  push.js               reminder settings
+  cron.js               sends due reminders (call hourly)
+  _lib/                 helpers, not routes: db.js (MongoDB, sign-in), push.js (Web Push)
+public/                 exercise data, icons, manifest, service worker (sw.js)
+tests/                  npm test
+```

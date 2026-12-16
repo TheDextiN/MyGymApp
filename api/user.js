@@ -4,7 +4,7 @@
 //   POST /api/user { action: "login", username, pin }      → { username, token, hasPin, state }
 //   POST /api/user { action: "setPin", pin }  (X-User/X-Token) → { hasPin: true }  — only if no PIN yet
 //   POST /api/user { action: "logout" }        (X-User/X-Token) → { ok }
-import { hasDb, users, NAME_RE, PIN_RE, idOf, newToken, tokenHash, hashPin, checkPin, auth, cleanState, publicUser, fail } from "./_db.js";
+import { hasDb, users, NAME_RE, PIN_RE, idOf, newToken, tokenHash, hashPin, checkPin, auth, cleanState, publicUser, fail } from "./_lib/db.js";
 
 const MAX_TRIES = 5, LOCK_MS = 15 * 60 * 1000, MAX_DEVICES = 10;
 
