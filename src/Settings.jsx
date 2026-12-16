@@ -64,6 +64,18 @@ export default function Settings({ S, setS, remote, user, guest, onSignedIn, onS
           </section>
 
           <section className="card setbox">
+            <b>Weekly goal</b>
+            <div className="row between">
+              <span className="mute small">Training days per week to keep your 🔥 streak</span>
+              <div className="row gap">
+                <button className="pill" disabled={S.goal <= 1} onClick={() => setS(s => ({ ...s, goal: Math.max(1, s.goal - 1) }))}>−</button>
+                <b>{S.goal}</b>
+                <button className="pill" disabled={S.goal >= 7} onClick={() => setS(s => ({ ...s, goal: Math.min(7, s.goal + 1) }))}>+</button>
+              </div>
+            </div>
+          </section>
+
+          <section className="card setbox">
             <b>Rest timer</b>
             <div className="row between">
               <span className="mute small">Time between sets</span>

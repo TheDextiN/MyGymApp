@@ -6,7 +6,8 @@ const KEY = "gym-v2";
 
 // logs: { "Y-M-D": { exerciseKey: [{ w, r, d }] } } · rest: rest timer length in seconds
 // defaults: sets / reps / weight used for every exercise unless it has its own
-export const norm = s => ({ plan: {}, done: {}, custom: [], logs: {}, rest: 90, ...s, defaults: { sets: 3, reps: 10, w: "", ...s?.defaults } });
+// goal: training days per week needed to keep the streak going
+export const norm = s => ({ plan: {}, done: {}, custom: [], logs: {}, rest: 90, goal: 3, ...s, defaults: { sets: 3, reps: 10, w: "", ...s?.defaults } });
 export const defaultState = () => norm({ plan: structuredClone(defaults) });
 export const hasPlan = s => Object.values(s.plan).some(p => p.length);
 

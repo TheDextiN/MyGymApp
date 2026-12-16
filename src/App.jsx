@@ -6,6 +6,7 @@ import Demo from "./Demo.jsx";
 import SetLogger from "./SetLogger.jsx";
 import RestTimer, { unlockAudio } from "./RestTimer.jsx";
 import Settings from "./Settings.jsx";
+import Progress from "./Progress.jsx";
 import Library from "./Library.jsx";
 import DemoModal from "./DemoModal.jsx";
 
@@ -244,6 +245,8 @@ export default function App() {
           })}
         </div>
       </section>
+
+      <Progress S={S} />
 
       <RestTimer rest={rest} onAdjust={adjustRest} onClose={() => setRest(null)} />
       <div className="dock">

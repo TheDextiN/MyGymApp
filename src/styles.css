@@ -53,6 +53,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grid3 input[type=number]{text-align:center}
 .btn.wide{padding:12px;border-radius:12px}
 .wrap{flex-wrap:wrap}
+.streak{display:flex;align-items:center;gap:12px}
+.flame{font-size:34px;line-height:1}
+.weekdots{display:flex;gap:6px;margin:10px 0 4px}
+.weekdots i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.weekdots i.on{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.month{margin:14px 0 8px}.month .link{font-size:24px;padding:0 10px}.month .link:disabled{opacity:.25;cursor:default}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat small{text-align:center;color:var(--mute);font-size:11px}
+.c{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:8px;font-size:12px;color:var(--mute)}
+.l0{background:var(--line)}
+.l1{background:color-mix(in srgb,var(--acc) 35%,var(--card));color:var(--text)}
+.l2{background:color-mix(in srgb,var(--acc) 65%,var(--card));color:#fff}
+.l3{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700}
+.c.today{outline:2px solid var(--acc);outline-offset:1px}
+.c.future{opacity:.35}
+.legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:8px}
+.legend i.c{width:14px;height:14px;border-radius:4px}
 .col-gap{display:flex;flex-direction:column;gap:10px}.col-gap p{margin:0}
 .guest{display:block;width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--text);text-align:left}
 .guest b{color:var(--acc)}

@@ -59,8 +59,8 @@ export async function auth(req) {
 // Only these fields of the app state are stored
 export function cleanState(b) {
   if (!b || typeof b !== "object" || typeof b.plan !== "object" || typeof b.done !== "object" || !Array.isArray(b.custom)) return null;
-  const { plan, done, custom, logs = {}, rest = 90, defaults = {} } = b;
-  return { plan, done, custom, logs, rest, defaults };
+  const { plan, done, custom, logs = {}, rest = 90, defaults = {}, goal = 3 } = b;
+  return { plan, done, custom, logs, rest, defaults, goal };
 }
 
 export const publicUser = u => ({ username: u.name, hasPin: !!u.pin });
