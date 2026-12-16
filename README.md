@@ -1,6 +1,6 @@
 # Gym Planner (React + Vercel)
 
-React (Vite) frontend, a small Vercel serverless API (Node) and an optional Postgres database.
+React (Vite) frontend, a small Vercel serverless API (Node) and an optional MongoDB database for multiple users.
 Default plan: Mon chest, Tue arms, Wed back, Thu legs, Fri shoulders, Sat core and cardio, Sun stretch.
 887 exercises with animated demos from free-exercise-db (Unlicense).
 
@@ -11,12 +11,14 @@ Open the URL it prints. Locally the plan is saved on the device (no database nee
 
 ## Deploy on Vercel
 1. Push this folder to GitHub and import it in Vercel. Vercel detects Vite automatically; just click Deploy.
-2. To sync between devices, create a free Postgres database (Neon or Supabase) and add its connection string
-   as the `DATABASE_URL` environment variable in Vercel, then redeploy.
-3. Optional: set `APP_PASSWORD` so only you can read or change your plan (the app asks once per device).
+2. For multiple users, create a free MongoDB Atlas cluster. In Atlas: Network Access, allow 0.0.0.0/0 (Vercel has no
+   fixed IP); Database Access, add a user; Connect, Drivers, copy the connection string. Add it in Vercel as the
+   `MONGODB_URI` environment variable (optional: `MONGODB_DB`, default `gym`), then redeploy.
+3. Users: everyone picks a unique username (no password). A free username is claimed instantly; to use it on another
+   device, its owner sets a 4-digit PIN in Settings (once; it can't be changed). 5 wrong PINs lock it for 15 minutes.
 4. iPhone: open the URL in Safari, Share, Add to Home Screen.
 
 ## Structure
 - `src/` React app: `App.jsx` (screen and state), `Library.jsx`, `Demo.jsx`, `DemoModal.jsx`, `store.js`, `defaultPlan.js`
-- `api/state.js` serverless API (GET/PUT the saved plan)
+- `api/user.js` usernames and PINs, `api/state.js` GET/PUT the signed-in user's data, `api/_db.js` shared MongoDB helpers
 - `public/` exercise data, icons, manifest, service worker
