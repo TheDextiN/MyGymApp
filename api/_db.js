@@ -9,12 +9,26 @@ export const hasDb = !!uri;
 // Reuse one connection across invocations of a warm serverless function
 let clientPromise;
 export async function users() {
-  clientPromise ||= new MongoClient(uri, { maxPoolSize: 3 }).connect().then(async c => {
+  clientPromise ||= (async () => {
+    const c = await new MongoClient(uri, { maxPoolSize: 3, serverSelectionTimeoutMS: 8000 }).connect();
     await c.db(process.env.MONGODB_DB || "gym").collection("users").createIndex({ tokens: 1 });
     return c;
-  });
+  })().catch(e => { clientPromise = null; throw e; }); // don't keep a failed connection: retry next request
   const c = await clientPromise;
   return c.db(process.env.MONGODB_DB || "gym").collection("users");
+}
+
+// Log the real error (Vercel → project → Logs) and tell the user what kind of problem it is
+export function fail(res, e) {
+  console.error("[api]", e?.name, e?.code, e?.message);
+  const msg = String(e?.message || "");
+  let error = "Server error. Try again.";
+  if (e?.name === "MongoParseError" || /Invalid scheme|URI/i.test(msg)) error = "Database setup problem: MONGODB_URI is not a valid connection string.";
+  else if (e?.code === 18 || /bad auth|authentication failed/i.test(msg)) error = "Database setup problem: wrong database username or password in MONGODB_URI.";
+  else if (/querySrv|ENOTFOUND/i.test(msg)) error = "Database setup problem: the cluster address in MONGODB_URI wasn't found.";
+  else if (e?.name === "MongoServerSelectionError" || /timed out|ECONNREFUSED|whitelist|IP/i.test(msg)) error = "Can't reach the database. In MongoDB Atlas → Network Access, allow 0.0.0.0/0.";
+  else if (e?.code === 13 || /not authorized/i.test(msg)) error = "Database setup problem: the database user has no permission to read and write.";
+  res.status(500).json({ error });
 }
 
 // Usernames: 3–20 letters, numbers, _ . -  — unique regardless of letter case

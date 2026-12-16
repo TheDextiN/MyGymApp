@@ -4,7 +4,7 @@
 //   POST /api/user { action: "login", username, pin }      → { username, token, hasPin, state }
 //   POST /api/user { action: "setPin", pin }  (X-User/X-Token) → { hasPin: true }  — only if no PIN yet
 //   POST /api/user { action: "logout" }        (X-User/X-Token) → { ok }
-import { hasDb, users, NAME_RE, PIN_RE, idOf, newToken, tokenHash, hashPin, checkPin, auth, cleanState, publicUser } from "./_db.js";
+import { hasDb, users, NAME_RE, PIN_RE, idOf, newToken, tokenHash, hashPin, checkPin, auth, cleanState, publicUser, fail } from "./_db.js";
 
 const MAX_TRIES = 5, LOCK_MS = 15 * 60 * 1000, MAX_DEVICES = 10;
 
@@ -69,7 +69,7 @@ export default async function handler(req, res) {
       return res.json({ ok: true });
     }
     res.status(400).json({ error: "unknown action" });
-  } catch {
-    res.status(500).json({ error: "Server error. Try again." });
+  } catch (e) {
+    fail(res, e);
   }
 }

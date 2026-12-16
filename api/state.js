@@ -1,7 +1,7 @@
 // Vercel serverless function: reads / saves the signed-in user's app state in MongoDB.
 //   GET → { storage, state, username, hasPin }    PUT (state) → { ok }
 // Without MONGODB_URI it answers { storage: false } and the app saves on the device only.
-import { hasDb, users, auth, cleanState, publicUser } from "./_db.js";
+import { hasDb, users, auth, cleanState, publicUser, fail } from "./_db.js";
 
 export default async function handler(req, res) {
   if (!hasDb) {
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
       return res.json({ ok: true });
     }
     res.status(405).json({ error: "method not allowed" });
-  } catch {
-    res.status(500).json({ error: "server error" });
+  } catch (e) {
+    fail(res, e);
   }
 }
