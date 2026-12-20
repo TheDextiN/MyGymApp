@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activity, streaks, nextWeight, lastSession } from "../src/lib/stats.js";
+import { activity, streaks, nextWeight, lastSession, repRange } from "../src/lib/stats.js";
 
 const ticked = days => ({ done: Object.fromEntries(days.map(d => [d, ["x"]])), logs: {} });
 const wed = new Date(2026, 11, 16, 18); // Wednesday 16 Dec 2026
@@ -53,4 +53,19 @@ test("last session: newest finished sets before the day", () => {
   const logs = { "2026-12-2": { Bench: full(55) }, "2026-12-9": { Bench: full(60) }, "2026-12-12": { Bench: [{ d: false }] } };
   assert.equal(lastSession(logs, "Bench", "2026-12-16").sets[0].w, "60");
   assert.equal(lastSession(logs, "Bench", "2026-12-2"), null);
+});
+
+test("rep ranges", () => {
+  assert.deepEqual(repRange(10), { low: 10, high: 10, timed: false });
+  assert.deepEqual(repRange("8–12 each side"), { low: 8, high: 12, timed: false });
+  assert.deepEqual(repRange("30–60 sec"), { low: 30, high: 60, timed: true });
+  assert.equal(repRange("max"), null);
+});
+
+test("next weight: a rep range needs its top number", () => {
+  const entry = { ...bench, reps: "6–10" }, eights = [set(60, 8), set(60, 8), set(60, 8)];
+  assert.equal(nextWeight(twoSessions(full(60), full(60)), "Bench", "2026-12-16", entry).to, 62.5);
+  assert.equal(nextWeight(twoSessions(eights, eights), "Bench", "2026-12-16", entry), null);
+  const planks = [set(5, 60), set(5, 60), set(5, 60)];
+  assert.equal(nextWeight(twoSessions(planks, planks), "Bench", "2026-12-16", { ...bench, reps: "30–60 sec" }), null);
 });

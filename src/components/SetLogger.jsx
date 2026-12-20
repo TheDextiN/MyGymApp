@@ -1,10 +1,14 @@
 // Logging weight × reps for each set of one exercise on one day.
 // Every set starts from the defaults (entry.sets / entry.reps, weight from the exercise or Settings).
+// For a rep range the box starts at the low end; type what you actually did.
 // A set is { w?, r?, d }: w / r are stored only when changed from the default; d = done.
+import { repRange } from "../lib/stats.js";
+
 const formatSet = s => (s.w ? `${s.w}×` : "") + (s.r || "–");
 
 export default function SetLogger({ entry, sets, last, suggestion, defaultWeight = "", onChange, onSetDone }) {
-  const defaults = { w: entry.w ?? defaultWeight, r: String(entry.reps ?? "") };
+  const range = repRange(entry.reps);
+  const defaults = { w: entry.w ?? defaultWeight, r: String(range?.low ?? "") };
   const count = sets.length || Number(entry.sets) || 1;
   // A blank field on an unfinished set means "use the default"
   const tidy = s => (s.d ? s : { d: false, ...(s.w ? { w: s.w } : {}), ...(s.r ? { r: s.r } : {}) });
@@ -42,7 +46,7 @@ export default function SetLogger({ entry, sets, last, suggestion, defaultWeight
           <button className="link small" onClick={useLast}>Use</button>
         </div>
       )}
-      <div className="set head small mute"><span>Set</span><span>kg</span><span>Reps</span><span /></div>
+      <div className="set head small mute"><span>Set</span><span>kg</span><span>{range?.timed ? "Sec" : "Reps"}</span><span /></div>
       {list.map((s, i) => (
         <div key={i} className={"set" + (s.d ? " ok" : "")}>
           <span className="n">{i + 1}</span>

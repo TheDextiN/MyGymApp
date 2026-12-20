@@ -45,15 +45,21 @@ export function lastSession(logs, exerciseKey, beforeKey) {
   return s ? { sets: s.sets, label: s.date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) } : null;
 }
 
-// Progressive overload: if the last 2 sessions hit every target rep on every planned set, at the same weight,
+// Read a reps target: 10, "6–10", "8–12 each side" or "30–60 sec" → { low, high, timed }, or null without a number
+export function repRange(reps) {
+  const m = String(reps ?? "").match(/(\d+)(?:\s*[-–]\s*(\d+))?/);
+  return m && { low: +m[1], high: +(m[2] || m[1]), timed: /sec|min/i.test(reps) };
+}
+
+// Progressive overload: if the last 2 sessions hit the top of the rep range on every planned set, at the same weight,
 // suggest the next weight (legs +5 kg, everything else +2.5 kg). Returns { from, to, step } or null.
 export function nextWeight(logs, exerciseKey, beforeKey, { sets, reps, group }) {
-  const target = parseInt(reps), needSets = Number(sets) || 1;
-  if (!target) return null; // timed or "max" reps
+  const target = repRange(reps), needSets = Number(sets) || 1;
+  if (!target?.high || target.timed) return null; // timed or "max" reps
   const sessions = sessionsBefore(logs, exerciseKey, beforeKey).slice(0, 2);
   if (sessions.length < 2) return null;
   const weightOf = s => Math.min(...s.sets.map(x => Number(x.w) || 0));
-  const allReps = s => s.sets.length >= needSets && s.sets.every(x => Number(x.r) >= target);
+  const allReps = s => s.sets.length >= needSets && s.sets.every(x => Number(x.r) >= target.high);
   const w = weightOf(sessions[0]);
   if (!w || !sessions.every(allReps) || weightOf(sessions[1]) !== w) return null;
   const step = group === "Legs" ? 5 : 2.5;

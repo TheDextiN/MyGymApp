@@ -1,7 +1,7 @@
 // The app's data, and where it is kept on this device.
 //
 // data = {
-//   plan:     { 0..6: [{ uid, key, name, group, sets, reps, w? }] }   weekly plan, 0 = Monday
+//   plan:     { 0..6: [{ uid, key, name, group, sets, reps, w? }] }   weekly plan, 0 = Monday; reps: 10, "6–10", "30–60 sec"
 //   done:     { "Y-M-D": [uid, ...] }                                  exercises ticked off per day
 //   logs:     { "Y-M-D": { exerciseKey: [{ w?, r?, d }] } }            logged sets (weight, reps, done)
 //   custom:   [{ name, sets, reps }]                                   user-made exercises

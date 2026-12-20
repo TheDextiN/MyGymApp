@@ -1,281 +1,64 @@
-// Default weekly plan: Mon chest, Tue arms, Wed back, Thu legs, Fri shoulders, Sat core + cardio, Sun stretch
-export default {
- "0": [
-  {
-   "uid": "d0Barbell_Bench_Press_-_Medium_Grip",
-   "key": "Barbell_Bench_Press_-_Medium_Grip",
-   "name": "Barbell Bench Press - Medium Grip",
-   "group": "Chest",
-   "sets": 3,
-   "reps": 10
+// Default weekly plan, 0 = Monday. Each row: [library key, name shown, sets, reps].
+// The key picks the demo in public/exercises.json. Reps can be a number, a range ("6–10"),
+// "8–12 each side", or timed ("30–60 sec").
+const DAYS = {
+  0: { Chest: [
+    ["Barbell_Bench_Press_-_Medium_Grip", "Flat Bench Press", 4, "6–10"],
+    ["Incline_Dumbbell_Press", "Incline Dumbbell Press", 3, "8–12"],
+    ["Decline_Barbell_Bench_Press", "Decline Press or Chest Dips", 3, "8–12"],
+    ["Cable_Crossover", "Cable Fly or Pec Deck", 3, "12–15"],
+  ] },
+  1: { Back: [
+    ["Wide-Grip_Lat_Pulldown", "Lat Pulldown or Pull-Ups", 4, "6–10"],
+    ["Seated_Cable_Rows", "Seated Cable Row", 3, "8–12"],
+    ["One-Arm_Dumbbell_Row", "One-Arm Dumbbell Row", 3, "8–12 each side"],
+    ["Straight-Arm_Pulldown", "Straight-Arm Pulldown", 3, "12–15"],
+    ["Dumbbell_Shrug", "Dumbbell Shrug", 3, "10–15"],
+    ["Hyperextensions_Back_Extensions", "Back Extension (light)", 2, "12–15"],
+  ] },
+  2: { Legs: [
+    ["Barbell_Squat", "Squat", 4, "6–10"],
+    ["Romanian_Deadlift", "Romanian Deadlift", 3, "8–10"],
+    ["Barbell_Hip_Thrust", "Hip Thrust", 3, "8–12"],
+    ["Leg_Extensions", "Leg Extension", 2, "12–15"],
+    ["Lying_Leg_Curls", "Leg Curl", 3, "10–12"],
+    ["Standing_Calf_Raises", "Standing Calf Raise", 2, "10–15"],
+    ["Seated_Calf_Raise", "Seated Calf Raise", 2, "12–15"],
+    // Longest day: skip these two first when short on time
+    ["Thigh_Adductor", "Hip Adduction Machine", 2, "12–15"],
+    ["Thigh_Abductor", "Hip Abduction Machine", 2, "12–15"],
+  ] },
+  3: {
+    Shoulders: [
+      ["Dumbbell_Shoulder_Press", "Seated Dumbbell Shoulder Press", 4, "8–10"],
+      ["Side_Lateral_Raise", "Lateral Raise", 4, "12–15"],
+      ["Reverse_Flyes", "Rear Delt Fly", 3, "12–15"],
+      ["Face_Pull", "Face Pull", 3, "12–15"],
+    ],
+    Core: [
+      ["Hanging_Leg_Raise", "Hanging Knee Raise", 3, "10–15"],
+      ["Cable_Crunch", "Cable Crunch", 2, "12–15"],
+      ["Standing_Cable_Wood_Chop", "Cable Woodchop", 3, "12 each side"],
+      ["Plank", "Plank", 3, "30–60 sec"],
+    ],
   },
-  {
-   "uid": "d0Incline_Dumbbell_Press",
-   "key": "Incline_Dumbbell_Press",
-   "name": "Incline Dumbbell Press",
-   "group": "Chest",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d0Dumbbell_Flyes",
-   "key": "Dumbbell_Flyes",
-   "name": "Dumbbell Flyes",
-   "group": "Chest",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d0Pushups",
-   "key": "Pushups",
-   "name": "Pushups",
-   "group": "Chest",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d0Dips_-_Chest_Version",
-   "key": "Dips_-_Chest_Version",
-   "name": "Dips - Chest Version",
-   "group": "Chest",
-   "sets": 3,
-   "reps": 10
-  }
- ],
- "1": [
-  {
-   "uid": "d1Barbell_Curl",
-   "key": "Barbell_Curl",
-   "name": "Barbell Curl",
-   "group": "Arms",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d1Hammer_Curls",
-   "key": "Hammer_Curls",
-   "name": "Hammer Curls",
-   "group": "Arms",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d1Incline_Dumbbell_Curl",
-   "key": "Incline_Dumbbell_Curl",
-   "name": "Incline Dumbbell Curl",
-   "group": "Arms",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d1Triceps_Pushdown",
-   "key": "Triceps_Pushdown",
-   "name": "Triceps Pushdown",
-   "group": "Arms",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d1Lying_Triceps_Press",
-   "key": "Lying_Triceps_Press",
-   "name": "Lying Triceps Press",
-   "group": "Arms",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d1Close-Grip_Barbell_Bench_Press",
-   "key": "Close-Grip_Barbell_Bench_Press",
-   "name": "Close-Grip Barbell Bench Press",
-   "group": "Arms",
-   "sets": 3,
-   "reps": 10
-  }
- ],
- "2": [
-  {
-   "uid": "d2Pullups",
-   "key": "Pullups",
-   "name": "Pullups",
-   "group": "Back",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d2Bent_Over_Barbell_Row",
-   "key": "Bent_Over_Barbell_Row",
-   "name": "Bent Over Barbell Row",
-   "group": "Back",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d2Wide-Grip_Lat_Pulldown",
-   "key": "Wide-Grip_Lat_Pulldown",
-   "name": "Wide-Grip Lat Pulldown",
-   "group": "Back",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d2Seated_Cable_Rows",
-   "key": "Seated_Cable_Rows",
-   "name": "Seated Cable Rows",
-   "group": "Back",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d2Barbell_Deadlift",
-   "key": "Barbell_Deadlift",
-   "name": "Barbell Deadlift",
-   "group": "Back",
-   "sets": 3,
-   "reps": 10
-  }
- ],
- "3": [
-  {
-   "uid": "d3Barbell_Squat",
-   "key": "Barbell_Squat",
-   "name": "Barbell Squat",
-   "group": "Legs",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d3Leg_Press",
-   "key": "Leg_Press",
-   "name": "Leg Press",
-   "group": "Legs",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d3Romanian_Deadlift",
-   "key": "Romanian_Deadlift",
-   "name": "Romanian Deadlift",
-   "group": "Legs",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d3Lying_Leg_Curls",
-   "key": "Lying_Leg_Curls",
-   "name": "Lying Leg Curls",
-   "group": "Legs",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d3Leg_Extensions",
-   "key": "Leg_Extensions",
-   "name": "Leg Extensions",
-   "group": "Legs",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d3Standing_Calf_Raises",
-   "key": "Standing_Calf_Raises",
-   "name": "Standing Calf Raises",
-   "group": "Legs",
-   "sets": 3,
-   "reps": 10
-  }
- ],
- "4": [
-  {
-   "uid": "d4Standing_Military_Press",
-   "key": "Standing_Military_Press",
-   "name": "Standing Military Press",
-   "group": "Shoulders",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d4Side_Lateral_Raise",
-   "key": "Side_Lateral_Raise",
-   "name": "Side Lateral Raise",
-   "group": "Shoulders",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d4Reverse_Flyes",
-   "key": "Reverse_Flyes",
-   "name": "Reverse Flyes",
-   "group": "Shoulders",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d4Face_Pull",
-   "key": "Face_Pull",
-   "name": "Face Pull",
-   "group": "Shoulders",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d4Dumbbell_Shoulder_Press",
-   "key": "Dumbbell_Shoulder_Press",
-   "name": "Dumbbell Shoulder Press",
-   "group": "Shoulders",
-   "sets": 3,
-   "reps": 10
-  }
- ],
- "5": [
-  {
-   "uid": "d5Plank",
-   "key": "Plank",
-   "name": "Plank",
-   "group": "Core",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d5Crunches",
-   "key": "Crunches",
-   "name": "Crunches",
-   "group": "Core",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d5Hanging_Leg_Raise",
-   "key": "Hanging_Leg_Raise",
-   "name": "Hanging Leg Raise",
-   "group": "Core",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d5Russian_Twist",
-   "key": "Russian_Twist",
-   "name": "Russian Twist",
-   "group": "Core",
-   "sets": 3,
-   "reps": 10
-  },
-  {
-   "uid": "d5Running_Treadmill",
-   "key": "Running_Treadmill",
-   "name": "Running, Treadmill",
-   "group": "Cardio",
-   "sets": 1,
-   "reps": 20
-  }
- ],
- "6": [
-  {
-   "uid": "d6Cat_Stretch",
-   "key": "Cat_Stretch",
-   "name": "Cat Stretch",
-   "group": "Stretch",
-   "sets": 2,
-   "reps": 30
-  }
- ]
+  4: { Arms: [
+    ["Barbell_Curl", "Barbell Curl", 3, "8–12"],
+    ["Close-Grip_Barbell_Bench_Press", "Close-Grip Bench Press", 3, "8–10"],
+    ["Incline_Dumbbell_Curl", "Incline Dumbbell Curl", 3, "10–12"],
+    ["Triceps_Pushdown_-_Rope_Attachment", "Triceps Rope Pushdown", 3, "10–15"],
+    ["Hammer_Curls", "Hammer Curl", 3, "10–12"],
+    ["Standing_Dumbbell_Triceps_Extension", "Overhead Triceps Extension", 3, "10–12"],
+    ["Palms-Up_Barbell_Wrist_Curl_Over_A_Bench", "Wrist Curl", 3, "12–15"],
+    ["Palms-Down_Wrist_Curl_Over_A_Bench", "Reverse Wrist Curl", 2, "12–15"],
+  ] },
+  5: {}, // rest
+  6: {}, // rest
 };
+
+// { 0..6: [{ uid, key, name, group, sets, reps }] }
+export default Object.fromEntries(Object.entries(DAYS).map(([day, groups]) => [
+  day,
+  Object.entries(groups).flatMap(([group, rows]) =>
+    rows.map(([key, name, sets, reps]) => ({ uid: `d${day}${key}`, key, name, group, sets, reps }))),
+]));

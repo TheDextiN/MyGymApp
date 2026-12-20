@@ -1,7 +1,7 @@
 # Gym Planner (React + Vercel)
 
 React (Vite) frontend, a small Vercel serverless API (Node) and an optional MongoDB database for multiple users.
-Default plan: Mon chest, Tue arms, Wed back, Thu legs, Fri shoulders, Sat core and cardio, Sun stretch.
+Default plan: Mon chest, Tue back, Wed legs, Thu shoulders and abs, Fri arms, Sat and Sun rest (`src/data/defaultPlan.js`).
 887 exercises with animated demos from free-exercise-db (Unlicense).
 
 ## Run locally
