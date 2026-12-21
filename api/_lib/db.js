@@ -47,7 +47,12 @@ export async function auth(req) {
   return (await users()).findOne({ _id: idOf(name), tokens: tokenHash(token) });
 }
 
-export const publicUser = u => ({ username: u.name, hasPin: !!u.pin });
+// Admins: usernames listed in ADMIN_USERS (comma-separated, any letter case), and only once that account has a PIN.
+// The PIN rule means a name listed before its owner claimed and protected it grants nothing.
+const ADMINS = new Set(String(process.env.ADMIN_USERS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean));
+export const isAdmin = u => !!u && ADMINS.has(u._id) && !!u.pin;
+
+export const publicUser = u => ({ username: u.name, hasPin: !!u.pin, ...(isAdmin(u) ? { admin: true } : {}) });
 
 /* ---------- App data ---------- */
 

@@ -8,6 +8,7 @@ import * as api from "../lib/api.js";
 //   "local"  the server has no database: data is saved on this device only
 //   "guest"  the server has accounts but no username is chosen: data is gone when the browser session ends
 //   "user"   signed in: saved on this device and synced to the server
+// user = { username, hasPin, admin }: admin is true for accounts in the server's ADMIN_USERS that have a PIN
 export default function useAppData() {
   const [data, setData] = useState(null);
   const [mode, setMode] = useState("local");
@@ -23,7 +24,7 @@ export default function useAppData() {
       try {
         const r = await api.loadData();
         if (!r.storage) { setData(fallback); return; } // no database on the server
-        setUser({ username: r.username, hasPin: r.hasPin });
+        setUser({ username: r.username, hasPin: r.hasPin, admin: !!r.admin });
         setMode("user");
         setData(r.state ? normalize(r.state) : fallback);
       } catch (e) {
@@ -54,7 +55,7 @@ export default function useAppData() {
   // A guest chose a username (or signed in with a PIN) in Settings
   const signedIn = (account, newData) => {
     saveGuest(null);
-    setUser({ username: account.username, hasPin: account.hasPin });
+    setUser({ username: account.username, hasPin: account.hasPin, admin: !!account.admin });
     setMode("user");
     setData(newData);
   };

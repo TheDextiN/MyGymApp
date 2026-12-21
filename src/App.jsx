@@ -81,7 +81,7 @@ export default function App() {
           onClose={() => setSheet(null)}
         />
       )}
-      {sheet === "settings" && <Settings data={data} setData={setData} account={account} onClose={() => setSheet(null)} />}
+      {sheet === "settings" && <Settings data={data} setData={setData} account={account} nameOf={nameOf} onClose={() => setSheet(null)} />}
       {sheet === "history" && (
         <History data={data} setData={setData} nameOf={nameOf} focusKey={historyDay} onProgress={setProgressKey} onClose={() => setSheet(null)} />
       )}

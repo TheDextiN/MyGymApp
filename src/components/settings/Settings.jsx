@@ -1,4 +1,6 @@
+import { useState } from "react";
 import AccountSection from "./AccountSection.jsx";
+import Admin from "./Admin.jsx";
 import Reminders from "./Reminders.jsx";
 import { normalize } from "../../lib/storage.js";
 import { applyDefaultsToAll, resetPlan } from "../../lib/plan.js";
@@ -18,7 +20,8 @@ function Stepper({ value, onMinus, onPlus, minusLabel = "−", plusLabel = "+", 
 }
 
 // Settings sheet: account, exercise defaults, reminders, weekly goal, rest timer, and backups.
-export default function Settings({ data, setData, account, onClose }) {
+export default function Settings({ data, setData, account, nameOf, onClose }) {
+  const [adminOpen, setAdminOpen] = useState(false);
   const update = patch => setData(d => ({ ...d, ...patch }));
   const setDefault = patch => setData(d => ({ ...d, defaults: { ...d.defaults, ...patch } }));
   const asNumber = v => (v === "" ? "" : Number(v));
@@ -47,6 +50,15 @@ export default function Settings({ data, setData, account, onClose }) {
         <div className="row between"><b className="big">Settings</b><button className="link" onClick={onClose}>Done</button></div>
         <div className="scroll">
           <AccountSection data={data} account={account} />
+
+          {account.user?.admin && (
+            <section className="card setbox">
+              <div className="row between">
+                <div><b>🛡️ Admin</b><div className="mute small">All accounts, their workouts, PINs and devices</div></div>
+                <button className="btn" onClick={() => setAdminOpen(true)}>Open</button>
+              </div>
+            </section>
+          )}
 
           <section className="card setbox">
             <b>Default for every exercise</b>
@@ -88,6 +100,7 @@ export default function Settings({ data, setData, account, onClose }) {
           </section>
         </div>
       </div>
+      {adminOpen && <Admin nameOf={nameOf} onClose={() => setAdminOpen(false)} />}
     </div>
   );
 }

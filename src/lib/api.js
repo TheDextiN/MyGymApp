@@ -29,3 +29,8 @@ export const reminderInfo = () => request("/api/push");
 export const subscribeReminders = (sub, hour, tz) => request("/api/push", "POST", { action: "subscribe", sub, hour, tz });
 export const unsubscribeReminders = endpoint => request("/api/push", "POST", { action: "unsubscribe", endpoint });
 export const testReminder = () => request("/api/push", "POST", { action: "test" });
+
+// Admin section (admins only; the server checks)
+export const adminUsers = () => request("/api/admin");
+export const adminUser = name => request("/api/admin?user=" + encodeURIComponent(name));
+export const adminAction = (action, username) => request("/api/admin", "POST", { action, username });

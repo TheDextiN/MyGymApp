@@ -32,6 +32,15 @@ planned, at most once a day, and not if the user has already trained that day.
    work if your plan allows hourly jobs. A user's reminder goes out within 3 hours after their chosen time.
 4. iPhone: notifications only work in the app added to the Home Screen (iOS 16.4+).
 
+## Admin section (optional)
+Admins see an **🛡️ Admin** button in Settings: every account with its workouts, PIN and devices, and can unlock or
+reset a PIN, sign an account out everywhere, or delete it.
+1. In the app, claim the username you want (e.g. `daksh`) and **set a PIN** for it. An admin name without a PIN
+   gets no admin rights, so nobody can grab a listed name before you protect it.
+2. In Vercel add `ADMIN_USERS` = `daksh` (several: `daksh,coach`), then redeploy.
+3. Reload the app (or sign in again) to see the button. Admins can't reset, sign out or delete their own account
+   from the admin screen.
+
 ## Structure
 ```
 src/                    the app (React)
@@ -49,7 +58,7 @@ src/                    the app (React)
   components/           screen parts: DayStrip, DayHeader, ExerciseList, SetLogger, WeekChart,
                         Progress, RestTimer, Library, Demo, DemoModal, History (past workouts),
                         ExerciseProgress (records and chart per exercise)
-    settings/           Settings sheet, AccountSection / AccountForm (username, PIN), Reminders
+    settings/           Settings sheet, AccountSection / AccountForm (username, PIN), Reminders, Admin
   data/defaultPlan.js   the default weekly plan
 shared/workout.js       used by both app and server: date keys, "Chest Day" names, exercises done
 api/                    serverless functions (Vercel)
@@ -57,6 +66,7 @@ api/                    serverless functions (Vercel)
   user.js               usernames and PINs
   push.js               reminder settings
   cron.js               sends due reminders (call hourly)
+  admin.js              admin section: list accounts, view one, unlock / reset PIN, sign out, delete
   _lib/                 helpers, not routes: db.js (MongoDB, sign-in), push.js (Web Push)
 public/                 exercise data, icons, manifest, service worker (sw.js)
 tests/                  npm test
