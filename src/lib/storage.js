@@ -3,7 +3,8 @@
 // data = {
 //   plan:     { 0..6: [{ uid, key, name, group, sets, reps, w? }] }   weekly plan, 0 = Monday; reps: 10, "6–10", "30–60 sec"
 //   done:     { "Y-M-D": [uid, ...] }                                  exercises ticked off per day
-//   logs:     { "Y-M-D": { exerciseKey: [{ w?, r?, d }] } }            logged sets (weight, reps, done)
+//   logs:     { "Y-M-D": { exerciseKey: [{ w?, r?, d, t? }] } }        logged sets (weight, reps, done, time ticked in ms)
+//   gym:      [{ s, e }]                                               gym sessions: start / end in ms, e null while running
 //   custom:   [{ name, sets, reps }]                                   user-made exercises
 //   defaults: { sets, reps, w }                                        starting values for every exercise
 //   rest:     90                                                       rest timer, seconds
@@ -11,7 +12,7 @@
 // }
 import defaultPlan from "../data/defaultPlan.js";
 
-export const normalize = d => ({ plan: {}, done: {}, custom: [], logs: {}, rest: 90, goal: 3, ...d, defaults: { sets: 3, reps: 10, w: "", ...d?.defaults } });
+export const normalize = d => ({ plan: {}, done: {}, custom: [], logs: {}, gym: [], rest: 90, goal: 3, ...d, defaults: { sets: 3, reps: 10, w: "", ...d?.defaults } });
 export const defaultData = () => normalize({ plan: structuredClone(defaultPlan) });
 export const hasPlan = d => Object.values(d.plan).some(list => list.length);
 

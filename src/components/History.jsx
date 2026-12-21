@@ -1,10 +1,35 @@
 import { useEffect, useState } from "react";
 import { workoutDays } from "../lib/stats.js";
 import { setSets, removeLog } from "../lib/plan.js";
+import { sessionsOn, length, updateSession, removeSession, formatDuration } from "../lib/gym.js";
 
 const formatSet = s => (Number(s.w) ? `${s.w}×${s.r || "–"}` : `${s.r || "–"} reps`);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const monthOf = d => d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+const timeOf = ms => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const hhmm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+// A "HH:MM" time on the same calendar day as `base` (ms)
+const atTime = (base, value) => { const [h, m] = value.split(":").map(Number); const d = new Date(base); d.setHours(h, m, 0, 0); return d.getTime(); };
+
+// One gym-timer session. In edit mode the start and end times can be changed, or the session deleted.
+function Session({ x, editing, onChange, onDelete }) {
+  if (!editing) return (
+    <div className="hist-ex small">
+      <span>⏱ {timeOf(x.s)} – {x.e == null ? "now" : timeOf(x.e)} · <b>{formatDuration(length(x))}</b></span>
+    </div>
+  );
+  const setEnd = v => { let e = atTime(x.s, v); if (e < x.s) e += 24 * 60 * 60 * 1000; onChange({ e }); }; // past midnight
+  return (
+    <div className="hist-ex edit row gap wrap">
+      <span>⏱</span>
+      <input type="time" value={hhmm(x.s)} aria-label="Session start" onChange={e => e.target.value && onChange({ s: atTime(x.s, e.target.value) })} />
+      <span>–</span>
+      {x.e == null ? <span className="mute small">running</span>
+        : <input type="time" value={hhmm(x.e)} aria-label="Session end" onChange={e => e.target.value && setEnd(e.target.value)} />}
+      <button className="x" aria-label="Delete session" onClick={onDelete}>✕</button>
+    </div>
+  );
+}
 
 // One exercise on one day. In edit mode every finished set can be changed or deleted.
 function LoggedExercise({ name, sets, editing, onChange, onDelete, onProgress }) {
@@ -58,6 +83,7 @@ export default function History({ data, setData, nameOf, focusKey, onProgress, o
             const open = openKey === day.key, editing = editKey === day.key;
             const heading = monthOf(day.date) !== month && (month = monthOf(day.date));
             const count = Math.max(day.exercises.length, day.ticked);
+            const sessions = open ? sessionsOn(data, day.key) : [];
             return (
               <div key={day.key}>
                 {heading && <h3 className="month-h mute small">{heading}</h3>}
@@ -65,20 +91,25 @@ export default function History({ data, setData, nameOf, focusKey, onProgress, o
                   <button className="hist-head plain" onClick={() => { setOpenKey(open ? null : day.key); setEditKey(null); }} aria-expanded={open}>
                     <span>
                       <b>{day.date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}</b>
-                      <span className="mute small"> · {plural(count, "exercise")}{day.sets ? ` · ${plural(day.sets, "set")}` : ""}{day.volume ? ` · ${Math.round(day.volume).toLocaleString()} kg` : ""}</span>
+                      <span className="mute small">{count ? ` · ${plural(count, "exercise")}` : ""}{day.sets ? ` · ${plural(day.sets, "set")}` : ""}{day.volume ? ` · ${Math.round(day.volume).toLocaleString()} kg` : ""}{day.time ? ` · ⏱ ${formatDuration(day.time)}` : ""}</span>
                     </span>
                     <span className="caret">{open ? "▴" : "▾"}</span>
                   </button>
                   {open && (
                     <div className="hist-body">
+                      {sessions.map(x => (
+                        <Session key={x.s} x={x} editing={editing}
+                          onChange={patch => setData(d => updateSession(d, x.s, patch))}
+                          onDelete={() => confirm("Delete this gym session?") && setData(d => removeSession(d, x.s))} />
+                      ))}
                       {day.exercises.map(([key, sets]) => (
                         <LoggedExercise key={key} name={nameOf(key)} sets={sets} editing={editing}
                           onChange={next => change(day.key, key, next)}
                           onDelete={() => remove(day.key, key, nameOf(key))}
                           onProgress={() => onProgress(key)} />
                       ))}
-                      {!day.exercises.length && <p className="mute small">{plural(day.ticked, "exercise")} ticked off, no sets logged.</p>}
-                      {day.exercises.length > 0 && (
+                      {!day.exercises.length && day.ticked > 0 && <p className="mute small">{plural(day.ticked, "exercise")} ticked off, no sets logged.</p>}
+                      {(day.exercises.length > 0 || sessions.length > 0) && (
                         <button className="link small" onClick={() => setEditKey(editing ? null : day.key)}>{editing ? "Done editing" : "✏️ Edit this workout"}</button>
                       )}
                     </div>

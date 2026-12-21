@@ -60,7 +60,11 @@ export const publicUser = u => ({ username: u.name, hasPin: !!u.pin, ...(isAdmin
 export function cleanState(b) {
   if (!b || typeof b !== "object" || typeof b.plan !== "object" || typeof b.done !== "object" || !Array.isArray(b.custom)) return null;
   const { plan, done, custom, logs = {}, rest = 90, defaults = {}, goal = 3 } = b;
-  return { plan, done, custom, logs, rest, defaults, goal };
+  // Gym sessions: keep only well-formed { s, e } entries
+  const gym = (Array.isArray(b.gym) ? b.gym : [])
+    .filter(x => x && Number.isFinite(x.s) && (x.e === null || Number.isFinite(x.e)))
+    .map(x => ({ s: x.s, e: x.e }));
+  return { plan, done, custom, logs, gym, rest, defaults, goal };
 }
 
 /* ---------- Errors ---------- */

@@ -1,5 +1,6 @@
 // Training history: streaks, the heatmap, "last time" and weight suggestions.
 import { dateKey, parseDateKey, exercisesDone } from "../../shared/workout.js";
+import { timeByDay } from "./gym.js";
 
 const mondayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -117,9 +118,11 @@ export function isNewRecord(logs, exerciseKey, dayKey, setIndex, set) {
   return earlierSession && beaten ? { kind: mine.kind, value: mine.v } : null;
 }
 
-// Training days, newest first: [{ key, date, exercises: [[exerciseKey, sets]], ticked, sets, volume }]
-export function workoutDays(data) {
-  return [...new Set([...Object.keys(data.done || {}), ...Object.keys(data.logs || {})])]
+// Training days, newest first: [{ key, date, exercises: [[exerciseKey, sets]], ticked, sets, volume, time }]
+// time = ms at the gym that day (gym timer)
+export function workoutDays(data, now = Date.now()) {
+  const time = timeByDay(data, now);
+  return [...new Set([...Object.keys(data.done || {}), ...Object.keys(data.logs || {}), ...time.keys()])]
     .map(key => {
       const exercises = Object.entries(data.logs?.[key] || {}).filter(([, sets]) => sets.some(s => s.d));
       const done = exercises.flatMap(([, sets]) => sets.filter(s => s.d));
@@ -128,8 +131,9 @@ export function workoutDays(data) {
         ticked: data.done?.[key]?.length || 0,
         sets: done.length,
         volume: done.reduce((t, s) => t + (Number(s.w) || 0) * (Number(s.r) || 0), 0),
+        time: time.get(key) || 0,
       };
     })
-    .filter(d => d.exercises.length || d.ticked)
+    .filter(d => d.exercises.length || d.ticked || d.time)
     .sort((a, b) => b.date - a.date);
 }

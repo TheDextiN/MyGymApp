@@ -1,7 +1,7 @@
 // Logging weight × reps for each set of one exercise on one day.
 // Every set starts from the defaults (entry.sets / entry.reps, weight from the exercise or Settings).
 // For a rep range the box starts at the low end; type what you actually did.
-// A set is { w?, r?, d }: w / r are stored only when changed from the default; d = done.
+// A set is { w?, r?, d, t? }: w / r are stored only when changed from the default; d = done; t = when it was ticked.
 import { repRange } from "../lib/stats.js";
 
 const formatSet = s => (s.w ? `${s.w}×` : "") + (s.r || "–");
@@ -22,7 +22,7 @@ export default function SetLogger({ entry, sets, last, suggestion, defaultWeight
     const s = list[i];
     if (s.d) return update(i, { d: false });
     // Store the numbers used, so changing a default later doesn't rewrite history
-    const next = list.map((x, j) => (j === i ? { w: value(s, "w"), r: value(s, "r"), d: true } : x));
+    const next = list.map((x, j) => (j === i ? { w: value(s, "w"), r: value(s, "r"), d: true, t: Date.now() } : x));
     onChange(next);
     onSetDone(next.every(x => x.d), i, next[i]);
   };

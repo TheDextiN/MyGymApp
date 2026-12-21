@@ -13,6 +13,8 @@ import Library from "./components/Library.jsx";
 import DemoModal from "./components/DemoModal.jsx";
 import Settings from "./components/settings/Settings.jsx";
 import History from "./components/History.jsx";
+import GymTimer from "./components/GymTimer.jsx";
+import GymTime from "./components/GymTime.jsx";
 import ExerciseProgress from "./components/ExerciseProgress.jsx";
 
 export default function App() {
@@ -60,8 +62,10 @@ export default function App() {
 
       <DayStrip plan={data.plan} day={day} onSelect={setDay} />
       <DayHeader day={day} exercises={exercises} doneCount={doneCount} />
+      {day === todayIndex && <GymTimer data={data} setData={setData} />}
       <ExerciseList data={data} setData={setData} day={day} byKey={catalog.byKey} onDemo={setDemoKey} onSetDone={startRest} onProgress={setProgressKey} />
       <WeekChart data={data} />
+      <GymTime data={data} />
       <Progress data={data} onHistory={openHistory} />
 
       <RestTimer rest={rest} onAdjust={adjustRest} onClose={() => setRest(null)} />

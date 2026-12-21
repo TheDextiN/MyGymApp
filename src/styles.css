@@ -189,3 +189,25 @@ select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);backgrou
 .block{display:block}
 .badge{margin-left:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));vertical-align:middle}
 .pill.danger{color:#ef4444;border-color:color-mix(in srgb,#ef4444 45%,transparent)}
+
+/* ========== Gym timer and gym time ========== */
+.gym{margin-top:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.gym.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.btn.stop{padding:10px 22px;font-size:16px}
+.track{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width 1s linear}.track i.over{background:var(--ok)}
+.warn{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#eab308 16%,var(--card));border:1px solid color-mix(in srgb,#eab308 45%,transparent)}
+.done-msg{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.tiles.three{grid-template-columns:repeat(3,1fr);margin-top:10px}.tiles.three b{font-size:17px}.tiles.three .tile span{display:block;margin-top:2px}
+.up-t{color:var(--ok)}.down-t{color:var(--mute)}
+.tbars{position:relative;display:flex;gap:8px;margin-top:12px}
+.tbar{flex:1;display:flex;flex-direction:column;align-items:center}
+.tbar .v{height:16px;font-size:10px;color:var(--mute);white-space:nowrap}
+.tbar .col{flex:none;height:100px;width:100%;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:8px}
+.tbar .fillb{width:100%;min-height:0;background:color-mix(in srgb,var(--acc) 55%,var(--card));border-radius:8px;transition:height .3s}
+.tbar.today .fillb{background:linear-gradient(180deg,var(--acc),var(--acc2))}.tbar.today small{color:var(--acc);font-weight:700}
+.tbar small{height:18px;line-height:18px;font-size:11px;color:var(--mute)}
+.avgline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);pointer-events:none;z-index:1}
+.avgline span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--mute);background:var(--card);padding:0 3px}
+.gym .pill,.gym .btn{white-space:nowrap;flex:none}

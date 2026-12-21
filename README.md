@@ -55,9 +55,10 @@ src/                    the app (React)
     plan.js             changes to the plan: add / remove exercises, tick off, log sets
     stats.js            streaks, heatmap, "last time", weight suggestions, records, history
     dates.js            the current week
+    gym.js              gym timer: start / stop sessions, time per day, averages, longest day
   components/           screen parts: DayStrip, DayHeader, ExerciseList, SetLogger, WeekChart,
                         Progress, RestTimer, Library, Demo, DemoModal, History (past workouts),
-                        ExerciseProgress (records and chart per exercise)
+                        ExerciseProgress (records and chart per exercise), GymTimer / GymTime (time at the gym)
     settings/           Settings sheet, AccountSection / AccountForm (username, PIN), Reminders, Admin
   data/defaultPlan.js   the default weekly plan
 shared/workout.js       used by both app and server: date keys, "Chest Day" names, exercises done
