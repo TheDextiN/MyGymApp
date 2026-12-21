@@ -6,7 +6,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const level = n => (!n ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : 3); // heatmap colour strength
 
 // 🔥 Weekly streak and a month calendar of training days.
-export default function Progress({ data }) {
+export default function Progress({ data, onHistory }) {
   const [monthsBack, setMonthsBack] = useState(0);
   const days = activity(data);
   const goal = data.goal || 3;
@@ -23,10 +23,11 @@ export default function Progress({ data }) {
     <section className="card pad">
       <div className="streak">
         <div className="flame">{current ? "🔥" : "💤"}</div>
-        <div>
+        <div className="grow">
           <b className="big">{current ? `${plural(current, "week")} in a row` : "Start a streak"}</b>
           <div className="mute small">This week: {thisWeek}/{goal} days{thisWeek >= goal ? " ✓" : ""} · Best: {plural(best, "week")}</div>
         </div>
+        <button className="pill" onClick={() => onHistory()}>History</button>
       </div>
       <div className="weekdots">
         {Array.from({ length: goal }, (_, i) => <i key={i} className={i < thisWeek ? "on" : ""} />)}
@@ -46,7 +47,10 @@ export default function Progress({ data }) {
         {dates.map(d => {
           const key = dateKey(d), n = days.get(key) || 0;
           const cls = `c l${level(n)}` + (key === todayKey ? " today" : d > now ? " future" : "");
-          return <span key={key} className={cls} title={`${d.toLocaleDateString()}: ${n ? plural(n, "exercise") : "rest"}`}>{d.getDate()}</span>;
+          const title = `${d.toLocaleDateString()}: ${n ? plural(n, "exercise") : "rest"}`;
+          return n
+            ? <button key={key} className={cls + " tap"} title={title} aria-label={title + ", open in history"} onClick={() => onHistory(key)}>{d.getDate()}</button>
+            : <span key={key} className={cls} title={title}>{d.getDate()}</span>;
         })}
       </div>
       <div className="legend small mute"><span>Rest</span><i className="c l0" /><i className="c l1" /><i className="c l2" /><i className="c l3" /><span>More</span></div>

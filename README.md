@@ -44,10 +44,11 @@ src/                    the app (React)
     storage.js          the shape of the app's data, device storage, sign-in session
     api.js              every call to the server
     plan.js             changes to the plan: add / remove exercises, tick off, log sets
-    stats.js            streaks, heatmap, "last time", weight suggestions
+    stats.js            streaks, heatmap, "last time", weight suggestions, records, history
     dates.js            the current week
   components/           screen parts: DayStrip, DayHeader, ExerciseList, SetLogger, WeekChart,
-                        Progress, RestTimer, Library, Demo, DemoModal
+                        Progress, RestTimer, Library, Demo, DemoModal, History (past workouts),
+                        ExerciseProgress (records and chart per exercise)
     settings/           Settings sheet, AccountSection / AccountForm (username, PIN), Reminders
   data/defaultPlan.js   the default weekly plan
 shared/workout.js       used by both app and server: date keys, "Chest Day" names, exercises done

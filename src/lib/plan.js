@@ -43,3 +43,11 @@ export function applyDefaultsToAll(data) {
 }
 
 export const resetPlan = data => ({ ...data, plan: defaultData().plan });
+
+// Delete everything logged for an exercise on a date
+export function removeLog(data, key, exerciseKey) {
+  const { [exerciseKey]: _, ...rest } = data.logs[key] || {};
+  const logs = { ...data.logs };
+  if (Object.keys(rest).length) logs[key] = rest; else delete logs[key];
+  return { ...data, logs };
+}

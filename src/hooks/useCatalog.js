@@ -6,7 +6,7 @@ export default function useCatalog() {
   const [exercises, setExercises] = useState([]);
   useEffect(() => {
     fetch("/exercises.json").then(r => r.json()).then(list =>
-      setExercises(list.map(x => ({ key: x.i, name: x.n, group: x.g, equip: x.e, level: x.l, sets: x.s, reps: x.r, ins: x.t, c: x.c }))));
+      setExercises(list.map(x => ({ key: x.i, name: x.n, group: x.g, equip: x.e, level: x.l, sets: x.s, reps: x.r, ins: x.t, c: x.c, muscles: x.p || [], muscles2: x.q || [] }))));
   }, []);
   const byKey = useMemo(() => new Map(exercises.map(e => [e.key, e])), [exercises]);
   return { exercises, byKey };

@@ -147,3 +147,37 @@ select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);backgrou
 .mm-chip{font-size:12px;padding:4px 10px;border-radius:99px;color:#fdba74;background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.35)}
 .mm-chip.p{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent}
 .mm+.demo.big{margin-top:10px}
+
+/* ========== Library filters ========== */
+.filters{flex:none}.filters select{flex:none;max-width:42%}
+.grow{flex:1;min-width:0}
+
+/* ========== Progress sheet (records, chart, sessions) ========== */
+.left{align-self:flex-start;padding:2px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tile small{display:block;color:var(--mute);font-size:12px}.tile b{font-size:20px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{fill:var(--mute);font-size:10px}
+.chart .cross{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.chart .line{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--acc);stroke:var(--card);stroke-width:2}
+.chart .tip{min-height:20px;padding:4px 4px 0}
+.hist-row{padding:10px 2px;border-bottom:1px solid var(--line)}
+.pr{font-size:12px;font-weight:700;color:var(--acc)}
+
+/* New-record banner */
+.record{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:12px 14px;border:0;border-radius:16px;text-align:left;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 24px rgba(236,72,153,.3);animation:pop .4s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+
+/* ========== Workout history ========== */
+.month-h{margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.5px}
+.hist-day{margin-bottom:8px}.hist-day.open{border-color:var(--acc)}
+.hist-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px 14px;text-align:left}
+.hist-body{display:flex;flex-direction:column;gap:8px;padding:0 14px 12px}
+.hist-ex{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.hist-ex.edit{gap:6px}
+.hist-ex .set{grid-template-columns:28px 1fr 1fr 34px}
+.c.tap{border:0;padding:0;font:inherit;cursor:pointer}

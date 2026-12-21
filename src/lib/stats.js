@@ -65,3 +65,71 @@ export function nextWeight(logs, exerciseKey, beforeKey, { sets, reps, group }) 
   const step = group === "Legs" ? 5 : 2.5;
   return { from: w, to: Math.round((w + step) * 100) / 100, step };
 }
+
+// ---------- Exercise progress and personal records ----------
+
+// Estimated one-rep max (Epley). Only for sets with a weight and reps.
+export function oneRepMax(w, r) {
+  w = Number(w) || 0; r = Number(r) || 0;
+  if (!w || !r) return 0;
+  return Math.round((r === 1 ? w : w * (1 + r / 30)) * 10) / 10;
+}
+
+// How good a set is: weighted sets by estimated 1RM, bodyweight sets by reps. Different kinds never compare.
+const score = s => (Number(s.w) > 0 ? { kind: "w", v: oneRepMax(s.w, s.r) } : { kind: "r", v: Number(s.r) || 0 });
+
+// Every session of an exercise, oldest first: [{ key, date, sets, top, e1rm, volume, reps }]
+export function exerciseHistory(logs, exerciseKey) {
+  return Object.entries(logs || {})
+    .map(([key, day]) => ({ key, date: parseDateKey(key), sets: (day[exerciseKey] || []).filter(s => s.d) }))
+    .filter(s => s.sets.length)
+    .sort((a, b) => a.date - b.date)
+    .map(s => ({
+      ...s,
+      top: Math.max(0, ...s.sets.map(x => Number(x.w) || 0)),
+      e1rm: Math.max(0, ...s.sets.map(x => oneRepMax(x.w, x.r))),
+      volume: s.sets.reduce((t, x) => t + (Number(x.w) || 0) * (Number(x.r) || 0), 0),
+      reps: Math.max(0, ...s.sets.map(x => Number(x.r) || 0)),
+    }));
+}
+
+// All-time bests of an exercise: { weight, e1rm, volume, reps, sessions } (0 when there is none)
+export function personalRecords(history) {
+  const best = f => Math.max(0, ...history.map(f));
+  return { weight: best(s => s.top), e1rm: best(s => s.e1rm), volume: best(s => s.volume), reps: best(s => s.reps), sessions: history.length };
+}
+
+// Is this just-finished set a new personal record? It must beat every other finished set of the exercise
+// (any day, including earlier sets today), and there must be an earlier session to beat.
+// Returns { kind: "w" | "r", value } or null.
+export function isNewRecord(logs, exerciseKey, dayKey, setIndex, set) {
+  const mine = score(set);
+  if (!mine.v) return null;
+  let earlierSession = false, beaten = true;
+  for (const [key, day] of Object.entries(logs || {})) {
+    (day[exerciseKey] || []).forEach((s, i) => {
+      if (!s.d || (key === dayKey && i === setIndex)) return;
+      if (key !== dayKey && parseDateKey(key) < parseDateKey(dayKey)) earlierSession = true;
+      const other = score(s);
+      if (other.kind === mine.kind && other.v >= mine.v) beaten = false;
+    });
+  }
+  return earlierSession && beaten ? { kind: mine.kind, value: mine.v } : null;
+}
+
+// Training days, newest first: [{ key, date, exercises: [[exerciseKey, sets]], ticked, sets, volume }]
+export function workoutDays(data) {
+  return [...new Set([...Object.keys(data.done || {}), ...Object.keys(data.logs || {})])]
+    .map(key => {
+      const exercises = Object.entries(data.logs?.[key] || {}).filter(([, sets]) => sets.some(s => s.d));
+      const done = exercises.flatMap(([, sets]) => sets.filter(s => s.d));
+      return {
+        key, date: parseDateKey(key), exercises,
+        ticked: data.done?.[key]?.length || 0,
+        sets: done.length,
+        volume: done.reduce((t, s) => t + (Number(s.w) || 0) * (Number(s.r) || 0), 0),
+      };
+    })
+    .filter(d => d.exercises.length || d.ticked)
+    .sort((a, b) => b.date - a.date);
+}

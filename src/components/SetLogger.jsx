@@ -6,7 +6,7 @@ import { repRange } from "../lib/stats.js";
 
 const formatSet = s => (s.w ? `${s.w}×` : "") + (s.r || "–");
 
-export default function SetLogger({ entry, sets, last, suggestion, defaultWeight = "", onChange, onSetDone }) {
+export default function SetLogger({ entry, sets, last, suggestion, defaultWeight = "", onChange, onSetDone, onProgress }) {
   const range = repRange(entry.reps);
   const defaults = { w: entry.w ?? defaultWeight, r: String(range?.low ?? "") };
   const count = sets.length || Number(entry.sets) || 1;
@@ -24,7 +24,7 @@ export default function SetLogger({ entry, sets, last, suggestion, defaultWeight
     // Store the numbers used, so changing a default later doesn't rewrite history
     const next = list.map((x, j) => (j === i ? { w: value(s, "w"), r: value(s, "r"), d: true } : x));
     onChange(next);
-    onSetDone(next.every(x => x.d));
+    onSetDone(next.every(x => x.d), i, next[i]);
   };
   const useLast = () => onChange(unfinished((_, i) => tidy({ ...(last.sets[i] || last.sets.at(-1)), d: false })));
   const resetToDefault = () => onChange(unfinished(() => ({ d: false })));
@@ -60,6 +60,7 @@ export default function SetLogger({ entry, sets, last, suggestion, defaultWeight
         {anyEdited && <button className="link small" onClick={resetToDefault}>Reset sets to default</button>}
         {count > 1 && <button className="link small mute" onClick={() => onChange(list.slice(0, -1))}>Remove last set</button>}
       </div>
+      {onProgress && <button className="link small left" onClick={onProgress}>📊 Progress & records</button>}
     </div>
   );
 }

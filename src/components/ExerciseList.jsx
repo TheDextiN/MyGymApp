@@ -2,15 +2,16 @@ import { useState } from "react";
 import confetti from "canvas-confetti";
 import { keyOfWeekday } from "../lib/dates.js";
 import { setDone, setSets, removeExercise } from "../lib/plan.js";
-import { lastSession, nextWeight } from "../lib/stats.js";
+import { lastSession, nextWeight, isNewRecord } from "../lib/stats.js";
 import Demo from "./Demo.jsx";
 import SetLogger from "./SetLogger.jsx";
 
 const celebrate = () => confetti({ particleCount: 140, spread: 80, origin: { y: 0.7 } });
 
 // The selected day's exercises. Tap a name to log sets; finishing every set ticks the exercise off.
-export default function ExerciseList({ data, setData, day, byKey, onDemo, onSetDone }) {
+export default function ExerciseList({ data, setData, day, byKey, onDemo, onSetDone, onProgress }) {
   const [openId, setOpenId] = useState(null);
+  const [record, setRecord] = useState(null); // "🏆 New PR" banner: { name, text }
   const exercises = data.plan[day] || [];
   const key = keyOfWeekday(day);
   const doneIds = data.done[key] || [];
@@ -23,7 +24,14 @@ export default function ExerciseList({ data, setData, day, byKey, onDemo, onSetD
     setData(d => setDone(d, key, id, force));
   };
 
-  const finishedSet = (entry, allDone) => {
+  const finishedSet = (entry, allDone, index, set) => {
+    const pr = isNewRecord(data.logs, entry.key, key, index, set);
+    if (pr) {
+      celebrate();
+      const text = pr.kind === "w" ? `${set.w} kg × ${set.r} · est. 1RM ${pr.value} kg` : `${set.r} reps`;
+      setRecord({ name: entry.name, text });
+      setTimeout(() => setRecord(r => (r?.text === text ? null : r)), 5000);
+    }
     if (allDone) { toggle(entry.uid, true); setOpenId(null); }
     onSetDone();
   };
@@ -43,6 +51,12 @@ export default function ExerciseList({ data, setData, day, byKey, onDemo, onSetD
 
   return (
     <div className="list">
+      {record && (
+        <button className="record" onClick={() => setRecord(null)}>
+          <span className="flame">🏆</span>
+          <span><b>New personal record!</b><br /><span className="small">{record.name}: {record.text}</span></span>
+        </button>
+      )}
       {exercises.map(entry => {
         const done = doneIds.includes(entry.uid), info = byKey.get(entry.key), open = openId === entry.uid;
         return (
@@ -64,7 +78,8 @@ export default function ExerciseList({ data, setData, day, byKey, onDemo, onSetD
                 suggestion={nextWeight(data.logs, entry.key, key, entry)}
                 defaultWeight={data.defaults.w}
                 onChange={sets => setData(d => setSets(d, key, entry.key, sets))}
-                onSetDone={allDone => finishedSet(entry, allDone)}
+                onSetDone={(allDone, i, set) => finishedSet(entry, allDone, i, set)}
+                onProgress={() => onProgress(entry.key, entry.name)}
               />
             )}
           </div>
